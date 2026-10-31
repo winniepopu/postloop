@@ -1,0 +1,59 @@
+# PyCon Taiwan's daily run, as an example. To use it, put it in .github/workflows/
+# and replace the "Fetch published posts" step with your own source of posts.
+#
+# Secrets:
+#   GOOGLE_CREDENTIALS  service account JSON key; share the calendar with its email as an editor,
+#                       and give it BigQuery read access to the pycon-etl dataset
+#   SHEET_ID            the post calendar's ID (from its URL)
+#   DISCORD_WEBHOOK     webhook of the channel that gets the summary
+
+name: Daily post calendar check
+
+on:
+  schedule:
+    - cron: "7 1 * * *"   # 01:07 UTC = 09:07 in Taipei
+  workflow_dispatch:       # adds a "Run workflow" button (handy for a live demo)
+    inputs:
+      write:
+        description: "Fill empty time/URL cells in the calendar"
+        type: boolean
+        default: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install "postloop[sheets]" google-cloud-bigquery
+
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GOOGLE_CREDENTIALS }}
+
+      # PyCon Taiwan reads its posts from its own BigQuery tables. Any script that
+      # writes postloop's generic CSV works here (see README.md next to this file).
+      - name: Fetch published posts from BigQuery
+        run: python fetch_posts.py posts.csv
+
+      - name: Check the calendar
+        env:
+          GOOGLE_CREDENTIALS: ${{ secrets.GOOGLE_CREDENTIALS }}
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+        run: |
+          postloop \
+            --config postloop.toml \
+            --sheet-id "${{ secrets.SHEET_ID }}" \
+            --posts posts.csv \
+            --report report.csv \
+            --discord \
+            ${{ (github.event_name == 'schedule' || inputs.write) && '--write' || '' }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: postloop-report
+          path: report.csv

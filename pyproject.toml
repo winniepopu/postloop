@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "postloop"
+version = "0.1.0"
+description = "Plan, check and learn from your community's social media posts."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{ name = "Winnie" }]
+keywords = ["community", "social media", "post calendar", "automation", "meta business suite", "linkedin"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Topic :: Office/Business",
+]
+# CSV in, CSV out needs nothing beyond the standard library.
+dependencies = ["tzdata; sys_platform == 'win32'"]  # time zone data Windows lacks
+
+[project.urls]
+Homepage = "https://github.com/winniepopu/postloop"
+Issues = "https://github.com/winniepopu/postloop/issues"
+
+[project.optional-dependencies]
+xlsx = ["openpyxl>=3.1"]              # .xlsx calendars and LinkedIn exports saved as .xlsx
+xls = ["xlrd>=2.0"]                   # LinkedIn's legacy .xls export
+sheets = ["gspread>=6.0"]             # read and fill a live Google Sheet
+all = ["openpyxl>=3.1", "xlrd>=2.0", "gspread>=6.0"]
+dev = ["pytest>=8", "openpyxl>=3.1"]
+
+[project.scripts]
+postloop = "postloop.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

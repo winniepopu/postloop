@@ -1,0 +1,27 @@
+# postloop settings for PyCon Taiwan's post calendar.
+#
+# postloop finds the columns of this calendar on its own (預計發布日, 發文主題,
+# 狀態, FB/IG/LinkedIn checkboxes ...). This file only adds what it cannot guess.
+
+timezone = "Asia/Taipei"
+worksheet = "貼文表單"          # the workbook also has old copies (v1, v3)
+language = "zh-TW"
+primary_platform = "facebook"
+done_statuses = ["已發布"]
+
+[columns]
+actual_time = "實際發佈日期與時間"   # postloop fills this in
+url = "網址(n8n用)"                  # and this
+
+[synonyms]
+# Calendar wording = wording that tends to appear in the post.
+shorts = "專訪"
+highlight = "完整攻略"
+"最後倒數" = "倒數 截止"
+"行前通知" = "大會明天見"
+"活動紀錄" = "熱情"
+"Day Review" = "圓滿結束"
+"早鳥票倒數" = "早鳥倒數"
+"議程表公告" = "完整議程"
+"議程上線" = "演講陣容上線"
+"Young Inspires" = "Young Inspirers"

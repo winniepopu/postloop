@@ -1,0 +1,15 @@
+__pycache__/
+*.egg-info/
+dist/
+build/
+.venv/
+.pytest_cache/
+
+# your own data stays local
+*.xlsx
+*.csv
+!templates/*.csv
+credentials*.json
+post_report.md
+.env
+.DS_Store
