@@ -21,6 +21,7 @@ dependencies = ["tzdata; sys_platform == 'win32'"]  # time zone data Windows lac
 
 [project.urls]
 Homepage = "https://github.com/winniepopu/postloop"
+Source = "https://github.com/winniepopu/postloop"
 Issues = "https://github.com/winniepopu/postloop/issues"
 
 [project.optional-dependencies]
