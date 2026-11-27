@@ -9,6 +9,7 @@ import pytest
 from postloop.adapters import load_posts
 from postloop.bootstrap import _bump_year, draft_calendar, write_draft_csv
 from postloop.cli import main
+from postloop.htmlreport import to_html
 from postloop.insights import analyze, to_markdown
 from postloop.models import PublishedPost
 
@@ -114,3 +115,26 @@ def test_cli_bad_input_is_one_line_not_a_traceback(export, tmp_path, capsys):
     bad.write_text("foo = 1\n", encoding="utf-8")
     assert main(["--plan", str(calendar), "--posts", str(export), "--config", str(bad)]) == 2
     assert "Unknown settings" in capsys.readouterr().err
+
+
+def test_html_report(posts):
+    page = to_html(analyze(posts, top_n=2), "en")
+    assert page.startswith("<!doctype html>") and "<title>Post report</title>" in page
+    assert "Keynote #1" in page and 'href="https://fb/3"' in page
+    assert "80% of 10,000 views were paid" in page          # the boosted post
+    assert "<script" not in page and "http://" not in page.split("<style>")[0]  # nothing loaded from outside
+
+
+def test_html_report_escapes_titles_and_skips_unsafe_links():
+    post = PublishedPost(post_id="1", platform="facebook", message="<script>alert(1)</script> & more",
+                         published_at=datetime(2026, 8, 10, 16, tzinfo=TAIPEI), views=10,
+                         url="javascript:alert(1)")
+    page = to_html(analyze([post]), "zh-TW")
+    assert "<script>alert" not in page and "&lt;script&gt;" in page
+    assert "javascript:" not in page and "貼文成效報告" in page
+
+
+def test_cli_report_html(export, tmp_path):
+    assert main(["report", "--posts", str(export), "--timezone", "Asia/Taipei", "--html",
+                 "--out", str(tmp_path / "r")]) == 0
+    assert (tmp_path / "r.html").read_text(encoding="utf-8").startswith("<!doctype html>")

@@ -108,6 +108,10 @@ the top posts by **organic** views (Meta exports say how many views came from
 ads), boosted posts, post types, posts per month and the longest stretches with
 no posts. It saves `post_report.md` and a CSV with every post.
 
+Add `--html` to also save `post_report.html`: the same report as one page with
+charts, to send to your team. It is a single file with no scripts and nothing
+loaded from the internet, so it opens offline and is safe to attach or share.
+
 ## Plan next year from last year
 
 A yearly event posts much the same things each year. Turn last year's posts into

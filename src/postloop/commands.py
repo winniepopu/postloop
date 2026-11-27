@@ -1,6 +1,6 @@
 """`postloop report` and `postloop bootstrap`: work from platform exports alone, no calendar needed.
 
-    postloop report    --posts facebook.csv instagram.csv
+    postloop report    --posts facebook.csv instagram.csv [--html]
     postloop bootstrap --posts facebook.csv --event-date 2026-10-17 --next-event 2027-10-16
 """
 
@@ -14,6 +14,7 @@ from pathlib import Path
 from .adapters import load_many
 from .bootstrap import draft_calendar, summary, write_draft_csv
 from .config import Config, load_config
+from .htmlreport import to_html
 from .insights import analyze, to_markdown, write_posts_table
 
 
@@ -42,6 +43,7 @@ def report(argv: list[str]) -> int:
     p.add_argument("--top", type=int, default=5, help="how many top posts to list per platform")
     p.add_argument("--gap-days", type=int, default=14, help="report stretches with no posts longer than this")
     p.add_argument("--out", default="post_report", help="output path without extension (.md and .csv are written)")
+    p.add_argument("--html", action="store_true", help="also save the report as one HTML page to share")
     args = p.parse_args(argv)
     try:
         config, posts = _setup(args)
@@ -54,7 +56,11 @@ def report(argv: list[str]) -> int:
     out = Path(args.out)
     out.with_suffix(".md").write_text(text, encoding="utf-8")
     write_posts_table(results, out.with_suffix(".csv"))
-    print(f"Saved {out.with_suffix('.md')} and {out.with_suffix('.csv')}", file=sys.stderr)
+    saved = [out.with_suffix(".md"), out.with_suffix(".csv")]
+    if args.html:
+        out.with_suffix(".html").write_text(to_html(results, config.language, args.gap_days), encoding="utf-8")
+        saved.append(out.with_suffix(".html"))
+    print("Saved " + ", ".join(str(s) for s in saved), file=sys.stderr)
     return 0
 
 
